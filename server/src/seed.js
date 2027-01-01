@@ -1,5 +1,6 @@
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 const prisma = new PrismaClient();
 
@@ -7,7 +8,9 @@ async function main() {
   console.log("🌱 Starting database seed...");
 
   // Create test user
-  const hashedPassword = await bcrypt.hash("password123", 10);
+  const password =
+    process.env.SEED_USER_PASSWORD || crypto.randomBytes(12).toString("hex");
+  const hashedPassword = await bcrypt.hash(password, 10);
   const user = await prisma.user.create({
     data: {
       name: "Test User",
@@ -345,7 +348,11 @@ async function main() {
 
   console.log("✅ Database seeded successfully!");
   console.log("📧 Test user email: test@example.com");
-  console.log("🔑 Test user password: password123");
+  console.log(
+    process.env.SEED_USER_PASSWORD
+      ? "🔑 Test user password: value of SEED_USER_PASSWORD"
+      : `🔑 Test user password: ${password}`
+  );
 }
 
 main()
