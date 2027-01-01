@@ -147,7 +147,7 @@ inventory-management-system/
    **Backend (.env in server/)**
    ```env
    PORT=5000
-   JWT_SECRET=your-secret-key-here
+   JWT_SECRET=<long random string, see server/.env.example>
    DATABASE_URL="file:./dev.db"
    ```
 

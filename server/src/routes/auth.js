@@ -1,10 +1,20 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const rateLimit = require("express-rate-limit");
 const prisma = require("../lib/prisma");
 const auth = require("../middleware/auth");
 
 const router = express.Router();
+
+// Limit failed logins per IP and account
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `${req.ip}|${String(req.body?.email).toLowerCase()}`,
+  message: { error: "Too many failed login attempts, please try again later." },
+});
 
 // Register
 router.post("/register", async (req, res) => {
@@ -69,7 +79,7 @@ router.post("/register", async (req, res) => {
 });
 
 // Login
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
