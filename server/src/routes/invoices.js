@@ -141,6 +141,16 @@ router.post("/", auth, async (req, res) => {
     const validatedItems = [];
 
     for (const item of items) {
+      if (
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1 ||
+        !(item.unitPrice >= 0)
+      ) {
+        return res
+          .status(400)
+          .json({ error: "Item quantity or price is invalid" });
+      }
+
       const product = await prisma.product.findFirst({
         where: {
           id: item.productId,
